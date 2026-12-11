@@ -1,4 +1,4 @@
-"""キーワード検索アプリ（Janome + LLM）。
+"""MyKitchen Memo（Janome + LLM のキッチン早見チャット）。
 
 実行: python init_db.py（最初と、資料を直したとき）→ python main.py
 ブラウザ: ポート8001番
@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from openai import APIError, APITimeoutError, RateLimitError
 from search import extract_words, search_documents
-from llm import ask_with_documents
+from llm import REFUSAL, ask_with_documents
 
 # ===== 設定 =====
 # APIキーはここに書かず、ターミナルの環境変数 OPENAI_API_KEY で渡す。
@@ -61,7 +61,7 @@ def load_documents(database):
 # 起動時にDBから資料と単語を読み込む。資料を直したら、init_db.py を実行してからサーバーを再起動する。
 documents = load_documents(DATABASE)
 
-app = FastAPI(title='キーワード検索アプリ')
+app = FastAPI(title='MyKitchen Memo')
 
 
 class Question(BaseModel):
@@ -87,7 +87,7 @@ def ask(request: Question):
     if not found:
         # 資料が無いときは、APIを呼ばずに知らせる（料金もかからない）。
         result = {
-            'answer': '関係する資料が見つかりませんでした。言葉を変えて質問してください。',
+            'answer': REFUSAL,
             'input_tokens': 0,
             'output_tokens': 0,
         }
@@ -107,6 +107,22 @@ def ask(request: Question):
     result['keywords'] = keywords
     result['sources'] = found
     return result
+
+
+@app.get('/api/sources')
+def list_sources():
+    """登録されている資料の一覧を返す。画面の「登録資料」で使う。"""
+    sources = []
+    for document in documents:
+        sources.append({
+            'id': document['id'],
+            'source': document['source'],
+            'slide': document['slide'],
+            'title': document['title'],
+            'heading': document['heading'],
+            'body': document['body'],
+        })
+    return {'total': len(sources), 'sources': sources}
 
 
 # 画面（static/ のHTML・CSS・JavaScript）を配信する。APIの定義より後に書く。

@@ -3,44 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>キーワード検索アプリ</title>
+  <meta name="description" content="切らした調味料の代用比率や余り食材の時短レシピを、手元のレシピメモだけを根拠に答える自炊向けチャットアプリ。">
+  <title>MyKitchen Memo | 自炊レシピ・調味料代用チャット</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
 <main>
   <header>
-    <p class="eyebrow">LLM APP INTRO / 2026</p>
-    <h1>キーワード検索アプリ</h1>
-    <p>質問から検索語を取り出して授業資料を探し、その資料をもとにLLMが答えます。</p>
+    <p class="eyebrow">MY KITCHEN MEMO</p>
+    <h1>自炊の「困った」を、<br>その場で解決。</h1>
+    <p class="lead">
+      切らした調味料の代用比率や、余り食材で作れる時短レシピを、
+      手元のレシピメモだけを根拠に答えます。
+    </p>
+    <p class="badge">資料にないことは推測しません</p>
   </header>
-  <p>質問と見つかった資料を外部APIへ送信します。</p>
+
+  <section class="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">質問の例</h2>
+    <div class="example-list">
+      <button type="button" class="example" data-question="みりんの代用は？">みりんの代用は？</button>
+      <button type="button" class="example" data-question="卵とキャベツで作れるものは？">卵とキャベツで作れるものは？</button>
+      <button type="button" class="example" data-question="本格スパイスカレーの作り方は？">本格スパイスカレーの作り方は？</button>
+    </div>
+    <p class="hint">ボタンを押すと質問欄に入ります。送信する前に言い方を変えてもかまいません。</p>
+  </section>
 
   <form id="question-form">
     <label for="question">質問</label>
-    <textarea id="question" maxlength="500" required rows="3" placeholder="学習と推論の違いは？"></textarea>
-    <button id="send-button" type="submit">質問する</button>
+    <textarea id="question" maxlength="500" required rows="3" placeholder="例：みりんが切れているときの代用方法と分量の比率は？"></textarea>
+    <div class="form-row">
+      <p class="hint">質問と、見つかった資料だけを外部APIへ送信します。個人情報は入力しないでください。</p>
+      <button id="send-button" type="submit">質問する</button>
+    </div>
   </form>
   <p id="status" role="status" aria-live="polite"></p>
 
-  <section>
-    <h2>回答</h2>
+  <section class="answer-card" aria-labelledby="answer-title">
+    <h2 id="answer-title">回答</h2>
     <div id="answer">質問すると、ここに回答が表示されます。</div>
   </section>
 
-  <section>
-    <h2>検索語</h2>
-    <p>Janomeが質問から取り出した単語です。</p>
+  <section aria-labelledby="sources-title">
+    <h2 id="sources-title">参照した資料</h2>
+    <p class="section-note">回答に付いた資料IDと本文を見比べてください。資料を渡しても、回答が正しいとは限りません。</p>
+    <ul id="sources" class="source-list">
+      <li class="muted">質問すると、参照した資料がここに表示されます。</li>
+    </ul>
+  </section>
+
+  <section class="compact" aria-labelledby="keywords-title">
+    <h2 id="keywords-title">検索語</h2>
+    <p class="section-note">Janomeが質問から取り出した単語です。ここが食材名や調味料名と一致すると、資料が見つかります。</p>
     <p id="keywords">-</p>
   </section>
 
-  <section>
-    <h2>LLMに渡した資料</h2>
-    <p>回答に付いた資料IDと本文を見比べてください。資料を渡しても、回答が正しいとは限りません。</p>
-    <ul id="sources"></ul>
+  <section aria-labelledby="registered-title">
+    <h2 id="registered-title">登録資料 <span id="registered-count" class="count">-</span></h2>
+    <p class="section-note">アプリが参照できるレシピメモの一覧です。見出しを押すと本文を確認できます。</p>
+    <ul id="registered-sources" class="registered-list">
+      <li class="muted">読み込み中…</li>
+    </ul>
   </section>
 
-  <footer>教材用・1問ずつ回答します。個人情報や秘密情報を入力しないでください。</footer>
+  <footer>
+    教材用のアプリです。1問ずつ回答し、会話履歴は保存しません。
+    加熱時間・保存期間は目安です。食材の状態を確認してから調理してください。
+  </footer>
 </main>
 </body>
 </html>
