@@ -2,6 +2,8 @@
 const form = document.getElementById('question-form');
 const questionInput = document.getElementById('question');
 const button = document.getElementById('send-button');
+const clearButton = document.getElementById('clear-button');
+const charCount = document.getElementById('char-count');
 const statusText = document.getElementById('status');
 const answerArea = document.getElementById('answer');
 const keywordsArea = document.getElementById('keywords');
@@ -13,14 +15,24 @@ const exampleButtons = document.querySelectorAll('.example');
 // 資料が見つからないときの、サーバー側の決まった断り方の先頭部分。
 const REFUSAL_PREFIX = '手元のレシピメモには該当する情報がありません。';
 
-// LLMに渡した資料を一覧で表示する。
-function showSources(sources) {
+// 初期表示とクリア後に出す案内文。
+const ANSWER_PLACEHOLDER = '質問すると、ここに回答が表示されます。';
+const SOURCES_PLACEHOLDER = '質問すると、参照した資料がここに表示されます。';
+const NO_SOURCES_MESSAGE = '参照した資料はありません。';
+
+// 質問欄の文字数を表示する。
+function updateCharCount() {
+  charCount.textContent = questionInput.value.length + ' / 500';
+}
+
+// LLMに渡した資料を一覧で表示する。emptyMessage は資料が0件のときの案内文。
+function showSources(sources, emptyMessage) {
   sourcesList.replaceChildren(); // 前回の表示を消す
 
   if (sources.length === 0) {
     const item = document.createElement('li');
     item.className = 'muted';
-    item.textContent = '参照した資料はありません。';
+    item.textContent = emptyMessage || NO_SOURCES_MESSAGE;
     sourcesList.appendChild(item);
     return;
   }
@@ -102,7 +114,29 @@ async function loadRegisteredSources() {
 // 質問の例を押したら、質問欄に入れる。
 function fillQuestion(event) {
   questionInput.value = event.currentTarget.dataset.question;
+  updateCharCount();
   questionInput.focus();
+}
+
+// 「クリア」を押したら、質問と結果を初期の表示に戻す。
+function clearResult() {
+  questionInput.value = '';
+  updateCharCount();
+  answerArea.textContent = ANSWER_PLACEHOLDER;
+  answerArea.classList.remove('refusal');
+  keywordsArea.textContent = '-';
+  showSources([], SOURCES_PLACEHOLDER);
+  statusText.textContent = '';
+  button.disabled = false;
+  questionInput.focus();
+}
+
+// Ctrl+Enter（Macは⌘+Enter）でも送信できるようにする。
+function submitWithKeyboard(event) {
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
 }
 
 // 「質問する」ボタンを押したときの処理。
@@ -180,4 +214,8 @@ for (const exampleButton of exampleButtons) {
   exampleButton.addEventListener('click', fillQuestion);
 }
 form.addEventListener('submit', askQuestion);
+questionInput.addEventListener('input', updateCharCount);
+questionInput.addEventListener('keydown', submitWithKeyboard);
+clearButton.addEventListener('click', clearResult);
+updateCharCount();
 loadRegisteredSources();

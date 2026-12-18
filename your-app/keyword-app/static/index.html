@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="切らした調味料の代用比率や余り食材の時短レシピを、手元のレシピメモだけを根拠に答える自炊向けチャットアプリ。">
   <title>MyKitchen Memo | 自炊レシピ・調味料代用チャット</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -31,11 +32,17 @@
   </section>
 
   <form id="question-form">
-    <label for="question">質問</label>
+    <div class="label-row">
+      <label for="question">質問</label>
+      <span id="char-count" class="char-count">0 / 500</span>
+    </div>
     <textarea id="question" maxlength="500" required rows="3" placeholder="例：みりんが切れているときの代用方法と分量の比率は？"></textarea>
     <div class="form-row">
-      <p class="hint">質問と、見つかった資料だけを外部APIへ送信します。個人情報は入力しないでください。</p>
-      <button id="send-button" type="submit">質問する</button>
+      <p class="hint">Ctrl+Enter（Macは⌘+Enter）でも送信できます。質問と、見つかった資料だけを外部APIへ送信します。個人情報は入力しないでください。</p>
+      <div class="actions">
+        <button id="clear-button" type="button" class="clear-button">クリア</button>
+        <button id="send-button" type="submit">質問する</button>
+      </div>
     </div>
   </form>
   <p id="status" role="status" aria-live="polite"></p>
